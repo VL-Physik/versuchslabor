@@ -1,0 +1,457 @@
+<!doctype html>
+<!-- © 2026 Alaa Hammoud – Digitales Versuchslabor Physik. Alle Rechte vorbehalten. Weitergabe, Vervielfältigung und Nutzung ohne Lizenz sind nicht gestattet. -->
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Digitales Versuchslabor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+/* Idee: der Experimentierschrank – dunkle Laborbank oben, darunter Karopapier wie im Physikheft,
+   jedes Experiment eine beschriftete Karteikarte mit farbiger Lasche für sein Themenfeld. */
+:root{--bench:#16302a;--bench2:#1f4238;--chalk:#f6f8f4;--grid:#e3ebe5;--ink:#15253f;--mut:#5b6b7c;--line:#d5dfd8;--card:#ffffff;
+  --go:#1f6b52;--go2:#174f3d;--copper:#b8662f;--akt:#23855b;--wdh:#c27c14;--off:#7a8794;--warn:#a35a00;
+  --fs:'Atkinson Hyperlegible',system-ui,-apple-system,'Segoe UI',sans-serif;--fd:'Bricolage Grotesque','Atkinson Hyperlegible',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}html,body{margin:0}
+body{color:var(--ink);font:17px/1.5 var(--fs);background-color:var(--chalk);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;background-position:-1px -1px;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1160px;margin:0 auto}
+/* Laborbank */
+.band{position:relative;overflow:hidden;color:#eef5f0;padding:max(20px,env(safe-area-inset-top)) max(4vw,18px) 22px;
+  background:radial-gradient(120% 140% at 85% -10%,var(--bench2) 0%,var(--bench) 55%,#10241f 100%);border-bottom:4px solid var(--copper)}
+.top{position:relative;z-index:1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{width:58px;height:58px;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden;flex:0 0 auto;box-shadow:0 0 0 3px rgba(255,255,255,.12)}
+.logo img{max-width:88%;max-height:88%}.logo svg{width:42px;height:42px}
+h1{font:800 clamp(26px,3.6vw,38px)/1.05 var(--fd);letter-spacing:-.015em;margin:0}
+.sub{color:#b7cdc2;margin:4px 0 0;font-size:16px}
+.grow{flex:1 1 auto}
+.hero{position:absolute;right:max(2vw,8px);bottom:-6px;width:min(46vw,520px);height:auto;opacity:.9;pointer-events:none}
+.band:not(.tall) .hero{display:none}.band.tall{padding-bottom:34px}.band.tall .top{min-height:110px}
+@media (max-width:760px){.hero{opacity:.18;width:90vw;right:-10vw}}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;transition:transform .12s,background .12s}
+.btn:active{transform:translateY(1px)}
+.btn.pri{background:var(--go);border-color:var(--go);color:#fff}.btn.pri:hover{background:var(--go2)}
+.btn.ghost{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:#eef5f0}.btn.ghost:hover{background:rgba(255,255,255,.16)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible,.seg button:focus-visible,a:focus-visible{outline:3px solid #f2b134;outline-offset:2px}
+main{padding:14px max(4vw,18px) 56px}
+.hide{display:none!important}
+/* Start: zwei Türen ins Labor */
+.welcome{max-width:900px;margin:30px auto 0}
+.welcome h2{font:800 clamp(28px,4vw,42px)/1.1 var(--fd);letter-spacing:-.015em;margin:0 0 6px}
+.welcome p{margin:0;color:var(--mut);max-width:60ch}
+.start{max-width:900px;margin:22px auto;display:grid;grid-template-columns:1.25fr 1fr;gap:18px;align-items:start}
+@media (max-width:760px){.start{grid-template-columns:1fr}}
+.box{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 1px 0 var(--line),0 10px 30px -18px rgba(22,48,42,.35)}
+.door{position:relative;padding-top:74px}
+.door .pict{position:absolute;left:22px;top:18px;width:46px;height:46px;border-radius:12px;display:grid;place-items:center}
+.door.s .pict{background:#e4f3ec}.door.t .pict{background:#e9eef7}
+.door h2{margin:0 0 4px;font:800 22px/1.2 var(--fd)}.box p{margin:0 0 12px;color:var(--mut)}
+label.f{display:block;font-weight:700;margin:12px 0 5px}
+input.t,select.t{width:100%;min-height:48px;border:1.5px solid #c6d3cb;border-radius:12px;padding:0 14px;background:#fff}
+input.t:focus,select.t:focus{border-color:var(--go)}
+#sCode{font:700 20px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+.err{color:#b42318;min-height:1.4em;margin:10px 0 2px;font-size:15px}
+.door button[type=submit]{width:100%}
+/* Lehrerleiste */
+.tabs{display:flex;gap:8px;margin:8px 0 4px;flex-wrap:wrap}
+.tab{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:#fff;font-weight:700;cursor:pointer}
+.tab[aria-selected=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.bar{display:grid;grid-template-columns:auto auto 1fr auto;gap:14px 18px;align-items:end;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:16px 18px;margin:14px 0 6px;box-shadow:0 10px 30px -22px rgba(22,48,42,.4)}
+@media (max-width:860px){.bar{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.bar{grid-template-columns:1fr}}
+.bar .grp{display:flex;flex-direction:column;gap:5px}.bar small{color:var(--mut);font-weight:700;font-size:14px}
+.codebox{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.code{font:700 24px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.14em;background:#fffaf2;border:1.5px dashed var(--copper);color:#6b3a15;border-radius:10px;padding:9px 14px}
+.hint{color:var(--mut);font-size:15px;margin:10px 2px 0;max-width:80ch}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:8px 2px 0;font-size:15px;color:var(--mut)}
+.legend span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:1px;background:var(--c)}
+/* Katalog: Karteikarten */
+section.year{margin-top:30px}
+.yh{display:flex;align-items:baseline;gap:12px;margin-bottom:2px}
+.yh h2{margin:0;font:800 30px/1.1 var(--fd);letter-spacing:-.01em}.yh span{color:var(--mut);font-size:15px}
+.topic{margin-top:14px}.topic h3{font:700 18px/1.3 var(--fs);margin:0 0 10px;display:flex;align-items:center;gap:10px}
+.topic h3::before{content:'';width:14px;height:14px;border-radius:4px;background:var(--tc)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:14px}
+.card{position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:18px 18px 16px 22px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;box-shadow:0 1px 0 var(--line),0 12px 28px -20px rgba(22,48,42,.45);overflow:hidden}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:7px;background:var(--tc)}
+.card .ict{width:64px;height:64px;border-radius:14px;background:color-mix(in srgb,var(--tc) 12%,#fff);display:grid;place-items:center}
+.card svg.ic{width:50px;height:50px}
+.card h4{margin:0 0 4px;font:800 19px/1.2 var(--fd);letter-spacing:-.005em}.card p{margin:0 0 12px;color:var(--mut);font-size:15px;line-height:1.45}
+.card.off{background:#fbfcfb}.card.off .ict,.card.off h4{opacity:.6}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.open{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--ink);color:#fff;text-decoration:none;font-weight:700}
+.open:hover{background:#0d1a2e}
+#vS .open{width:100%;background:var(--go)}#vS .open:hover{background:var(--go2)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;border-radius:999px;padding:3px 10px;margin-bottom:8px}
+.b-wdh{background:#fdf1dc;color:#7a4a05}.b-wdh::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--wdh)}
+.seg{display:inline-grid;grid-template-columns:repeat(3,auto);border:1.5px solid #c6d3cb;border-radius:12px;overflow:hidden;background:#f3f6f4;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;min-height:38px;padding:0 12px;border-radius:9px;font-size:15px;font-weight:700;cursor:pointer;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
+.seg button::before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor;opacity:.55}
+.seg button[aria-pressed=true]{color:#fff;box-shadow:0 2px 6px -2px rgba(0,0,0,.35)}.seg button[aria-pressed=true]::before{background:#fff;opacity:1}
+.seg button[aria-pressed=true].s-akt{background:var(--akt)}.seg button[aria-pressed=true].s-wdh{background:var(--wdh)}.seg button[aria-pressed=true].s-off{background:var(--off)}
+.seg button:disabled{cursor:default;opacity:.6}
+.note{display:flex;gap:12px;align-items:flex-start;background:#fff;border:1.5px solid #ecd9b4;border-left:6px solid var(--copper);border-radius:14px;padding:12px 16px;margin:18px 0 6px;font-size:16px}
+.note svg{flex:0 0 auto;width:26px;height:26px}
+.greet{margin:22px 0 0}.greet h2{font:800 clamp(26px,3.6vw,36px)/1.1 var(--fd);margin:0}.greet p{margin:4px 0 0;color:var(--mut)}
+.empty{background:#fff;border:1.5px dashed #c6d3cb;border-radius:16px;padding:26px;color:var(--mut);margin:24px 0;text-align:center}
+.small{font-size:14px;color:var(--mut)}
+.nosim{display:flex;align-items:center;gap:6px;margin:10px 0 0;color:var(--warn);font-size:14px;font-weight:700}
+/* Einstellungen */
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px;margin-top:14px}
+.set h2{margin:0 0 6px;font:800 22px/1.2 var(--fd)}
+.lprev{width:104px;height:104px;border:1.5px dashed #a9bdb1;border-radius:16px;display:grid;place-items:center;background:#fff;overflow:hidden;margin:6px 0 10px}
+.lprev img{max-width:88%;max-height:88%}
+/* Dialoge */
+.dlg{position:fixed;inset:0;background:rgba(10,24,20,.6);display:grid;place-items:center;padding:16px;z-index:50}
+.dlg>div{background:#fff;border-radius:20px;padding:22px;max-width:460px;width:100%;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.dlg h3{margin:0 0 6px;font:800 24px/1.2 var(--fd)}
+.qr{width:min(70vw,270px);margin:12px auto;display:block;padding:10px;border:1.5px solid var(--line);border-radius:14px}.qr svg{width:100%;height:auto;display:block}
+.url{word-break:break-all;font-size:13px;background:#f3f6f4;border-radius:10px;padding:8px 10px;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+footer{color:var(--mut);font-size:14px;padding:0 max(4vw,18px) 34px}
+@media (max-width:560px){.card{grid-template-columns:1fr;gap:10px}.card .ict{width:52px;height:52px}.card svg.ic{width:40px;height:40px}.seg{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%}.seg button{justify-content:center;padding:0 4px;font-size:14px}.seg button::before{display:none}.card .acts .open,.card .acts .btn{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){.btn{transition:none}}
+</style></head>
+<body>
+<div class="band" id="band"><svg class="hero" viewBox="0 0 520 150" aria-hidden="true" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <line x1="6" y1="144" x2="514" y2="144" stroke="#3d6356" stroke-width="3"/>
+  <g transform="translate(24,26)"><path d="M10 0v74a34 34 0 0 0 68 0V0" stroke="#9fb9ad" stroke-width="16"/><path d="M10 0v24" stroke="#d9473f" stroke-width="16"/><path d="M78 0v24" stroke="#3f9a5e" stroke-width="16"/>
+    <line x1="44" y1="-14" x2="44" y2="40" stroke="#cfdcd4" stroke-width="2"/><rect x="22" y="38" width="44" height="7" rx="3" fill="#d08a4e" stroke="none"/></g>
+  <g transform="translate(150,20)"><line x1="0" y1="0" x2="80" y2="0" stroke="#7d9a8e" stroke-width="4"/><line x1="40" y1="0" x2="62" y2="96" stroke="#cfdcd4" stroke-width="2"/><circle cx="64" cy="104" r="11" fill="#9be38a" stroke="none"/><path d="M14 112q26 16 52 0" stroke="#9be38a" stroke-width="2" stroke-dasharray="4 5" opacity=".7"/><line x1="40" y1="0" x2="40" y2="124" stroke="#7d9a8e" stroke-width="3"/></g>
+  <g transform="translate(262,40)" stroke="#d08a4e" stroke-width="5"><ellipse cx="14" cy="46" rx="9" ry="38"/><ellipse cx="32" cy="46" rx="9" ry="38"/><ellipse cx="50" cy="46" rx="9" ry="38"/><ellipse cx="68" cy="46" rx="9" ry="38"/></g>
+  <g transform="translate(372,72)"><rect x="0" y="0" width="34" height="22" rx="3" fill="#d9473f" stroke="none"/><rect x="34" y="0" width="34" height="22" rx="3" fill="#3f7fcf" stroke="none"/><path d="M-10 -40q17-22 34 0t34 0t34 0t34 0" stroke="#f2b134" stroke-width="3"/></g>
+</svg><div class="wrap top">
+  <div class="logo" id="logo"></div>
+  <div class="grow"><h1 id="hTitle">Digitales Versuchslabor</h1><p class="sub" id="hSub"></p></div>
+  <button class="btn ghost hide" id="out" type="button"></button>
+</div></div>
+
+<main><div class="wrap">
+  <!-- Start: Anmeldung -->
+  <div id="vStartW" class="welcome hide"><h2 data-t="willkommen"></h2><p data-t="willkommenX"></p></div>
+  <div id="vStart" class="start hide">
+    <form class="box door s" id="fS"><div class="pict"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#1f6b52" stroke-width="2.4" stroke-linejoin="round"><rect x="7" y="3" width="18" height="26" rx="3"/><path d="M12 9h3v3h-3zM17 9h3v3h-3zM12 15h3v3h-3zM18 16h2"/></svg></div>
+      <h2 data-t="sTitle"></h2><p data-t="sText"></p>
+      <label class="f" for="sKl" data-t="klasse"></label><input class="t" id="sKl" maxlength="30" autocomplete="off" required>
+      <label class="f" for="sCode" data-t="code"></label><input class="t" id="sCode" maxlength="20" autocomplete="off" autocapitalize="characters" required>
+      <p class="err" id="sErr"></p><button class="btn pri" type="submit" data-t="oeffnen"></button>
+    </form>
+    <form class="box door t" id="fT"><div class="pict"><svg viewBox="0 0 32 32" width="28" height="28" fill="none" stroke="#15253f" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="16" r="6"/><path d="M17 16h12M25 16v5M29 16v4"/></svg></div>
+      <h2 data-t="tTitle"></h2><p data-t="tText"></p>
+      <label class="f" for="tMail" data-t="mail"></label><input class="t" id="tMail" type="email" autocomplete="username" required>
+      <label class="f" for="tPw" data-t="pw"></label><input class="t" id="tPw" type="password" autocomplete="current-password" required>
+      <p class="err" id="tErr"></p><button class="btn pri" type="submit" data-t="anmelden"></button>
+    </form>
+  </div>
+
+  <!-- Schülerlabor -->
+  <div id="vS" class="hide">
+    <div class="greet"><h2 id="gTitle"></h2><p id="gSub"></p></div>
+    <div class="note"><svg viewBox="0 0 26 26" fill="none" stroke="#b8662f" stroke-width="2.2" stroke-linejoin="round"><path d="M6 3h10l5 5v15H6z"/><path d="M16 3v5h5M10 14h7M10 18h5"/></svg><span data-t="pdfHint"></span></div>
+    <div id="sList"></div>
+  </div>
+
+  <!-- Lehrerbereich -->
+  <div id="vT" class="hide">
+    <div class="tabs" role="tablist"><button class="tab" role="tab" id="tabE" aria-selected="true" data-t="tabExp"></button><button class="tab" role="tab" id="tabS" aria-selected="false" data-t="tabSchule"></button></div>
+    <div id="pE">
+      <div class="bar">
+        <div class="grp"><small data-t="klasse"></small><select class="t" id="kSel" style="min-width:120px"></select></div>
+        <div class="grp"><small data-t="neueKlasse"></small><div style="display:flex;gap:6px"><input class="t" id="kNew" maxlength="30" placeholder="z. B. 9c" style="width:120px"><button class="btn" id="kAdd" type="button" data-t="anlegen"></button></div></div>
+        <div class="grp"><small data-t="code"></small><span class="code" id="kCode">–</span></div>
+        <div class="grp"><small>&nbsp;</small><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" id="kCodeNew" type="button" data-t="neuerCode"></button><button class="btn pri" id="kQr" type="button" data-t="qr"></button></div></div>
+      </div>
+      <p class="hint" data-t="stufenHilfe"></p>
+      <div id="tList"></div>
+    </div>
+    <div id="pS" class="hide">
+      <div class="set">
+        <div class="box">
+          <h2 data-t="schule"></h2>
+          <label class="f" for="scName" data-t="schulname"></label><input class="t" id="scName" maxlength="80">
+          <label class="f" data-t="logo"></label><div class="lprev" id="scLogo"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="display:inline-flex;align-items:center"><span data-t="logoWaehlen"></span><input type="file" id="scFile" accept="image/png,image/jpeg,image/svg+xml,image/webp" hidden></label><button class="btn" id="scLogoDel" type="button" data-t="logoEntf"></button></div>
+          <p class="small" data-t="logoHilfe"></p>
+        </div>
+        <div class="box">
+          <h2 data-t="unterricht"></h2>
+          <label class="f" for="scLang" data-t="sprache"></label><select class="t" id="scLang"><option value="de">Deutsch</option><option value="en">English</option></select>
+          <label class="f" for="scPlan" data-t="lehrplan"></label><select class="t" id="scPlan"><option value="de">Deutsch (Klassenstufen)</option><option value="ib">IB</option><option value="cambridge">Cambridge / Edexcel</option><option value="us">USA</option></select>
+          <label class="f" for="scDir" data-t="strom"></label><select class="t" id="scDir"><option value="elektronen" data-t="elektronen"></option><option value="technisch" data-t="technisch"></option></select>
+          <p class="small" data-t="einstHilfe"></p>
+          <button class="btn pri" id="scSave" type="button" data-t="speichern"></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div></main>
+<footer><div class="wrap">© 2026 Alaa Hammoud, Digitales Versuchslabor. <span data-t="rechte"></span>.</div></footer>
+
+<div class="dlg hide" id="dQr"><div><h3 id="qTitle"></h3><p class="small" data-t="qrHilfe"></p><div class="qr" id="qImg"></div><div class="url" id="qUrl"></div>
+  <div class="row"><button class="btn" id="qCopy" type="button" data-t="kopieren"></button><button class="btn pri" id="qClose" type="button" data-t="schliessen"></button></div></div></div>
+<div class="dlg hide" id="dAsk"><div><h3 id="aTitle"></h3><p id="aText"></p><div class="row"><button class="btn" id="aNo" type="button"></button><button class="btn pri" id="aYes" type="button"></button></div></div></div>
+
+<script src="config.js"></script>
+<script src="qrcode.js"></script>
+<script>
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const C = window.VL_CONFIG;
+// ---------- Sprachdateien ----------
+const STR = {
+ de: {willkommen:'Willkommen im Versuchslabor', willkommenX:'Hier experimentierst du mit den Simulationen, die deine Lehrkraft für deine Klasse freigegeben hat.', labKlasse:'Labor der Klasse', freigegeben1:'1 Experiment ist für euch freigegeben.', freigegebenN:'{n} Experimente sind für euch freigegeben.', sTitle:'Schülerinnen und Schüler', sText:'Scanne den QR-Code deiner Lehrkraft oder gib Klasse und Zugangscode ein.', klasse:'Klasse', code:'Zugangscode', oeffnen:'Labor öffnen',
+  tTitle:'Lehrkräfte', tText:'Melde dich mit deinem Lehrerkonto an.', mail:'E-Mail', pw:'Passwort', anmelden:'Anmelden', abmelden:'Abmelden', klasseWechseln:'Klasse wechseln',
+  pdfHint:'Tipp: Sichere dein Protokoll und dein Arbeitsblatt als PDF. Experimente werden nach der Unterrichtsreihe wieder aus dem Labor entfernt.',
+  tabExp:'Experimente', tabSchule:'Schule & Einstellungen', neueKlasse:'Neue Klasse', anlegen:'Anlegen', neuerCode:'Neuer Code', qr:'QR-Code für die Klasse',
+  stufenHilfe:'Lege für die gewählte Klasse fest, welche Experimente sie sieht: „Aktiv“ = alles nutzbar, „Wiederholen“ = Versuch und Protokoll, Selbsttest und Vertiefung gesperrt, „Entfernt“ = nicht sichtbar.',
+  aktiv:'Aktiv', wiederholen:'Wiederholen', entfernt:'Entfernt', zumWdh:'Zum Wiederholen', oeffnenLehrer:'Öffnen (Lehreransicht)', oeffnenS:'Experiment öffnen',
+  hochladen:'Simulation hochladen', keineSim:'Noch keine Simulation hochgeladen.', simStand:'Simulation vom', klasseNoetig:'Lege zuerst eine Klasse an.',
+  schule:'Schule', schulname:'Name der Schule', logo:'Logo', logoWaehlen:'Logo wählen …', logoEntf:'Logo entfernen', logoHilfe:'Erscheint im Labor oben links. Am besten PNG oder SVG mit transparentem Hintergrund.',
+  unterricht:'Unterricht', sprache:'Sprache', lehrplan:'Lehrplan', strom:'Stromrichtung in den Simulationen', elektronen:'Elektronenflussrichtung (Drei-Finger-Regel der linken Hand)', technisch:'Technische Stromrichtung',
+  einstHilfe:'Die englischen Fassungen und die technische Stromrichtung werden nach und nach in den Simulationen ergänzt.', speichern:'Speichern', gespeichert:'Gespeichert',
+  qrHilfe:'Die Schüler scannen den Code mit dem iPad und landen direkt im Labor ihrer Klasse.', kopieren:'Link kopieren', schliessen:'Schließen', kopiert:'Link kopiert',
+  codeNeuT:'Neuen Zugangscode erzeugen?', codeNeuX:'Der alte Code gilt dann nicht mehr. Die Schüler brauchen den neuen QR-Code.', ja:'Neuer Code', nein:'Abbrechen',
+  falsch:'Klasse oder Code stimmt nicht.', keineVerb:'Keine Verbindung. Bitte später noch einmal versuchen.', loginFalsch:'E-Mail oder Passwort stimmt nicht.', keinLehrer:'Dieses Konto ist nicht als Lehrkraft freigeschaltet.',
+  leer:'Für deine Klasse ist gerade kein Experiment freigegeben.', klasseX:'Klasse', simulationen:'Simulationen', simulation:'Simulation', jahrgang:'Klasse', rechte:'Alle Rechte vorbehalten',
+  codeGeaendert:'Der Zugangscode wurde geändert. Bitte gib den neuen Code ein.', hochgeladen:'Simulation hochgeladen', fehler:'Das hat nicht geklappt.', zuGross:'Das Bild ist zu groß.'},
+ en: {willkommen:'Welcome to the lab', willkommenX:'Experiment with the simulations your teacher has shared with your class.', labKlasse:'Lab of class', freigegeben1:'1 experiment is shared with you.', freigegebenN:'{n} experiments are shared with you.', sTitle:'Students', sText:'Scan your teacher’s QR code or enter your class and access code.', klasse:'Class', code:'Access code', oeffnen:'Open lab',
+  tTitle:'Teachers', tText:'Sign in with your teacher account.', mail:'Email', pw:'Password', anmelden:'Sign in', abmelden:'Sign out', klasseWechseln:'Change class',
+  pdfHint:'Tip: save your lab report and worksheet as a PDF. Experiments are removed from the lab when the unit is finished.',
+  tabExp:'Experiments', tabSchule:'School & settings', neueKlasse:'New class', anlegen:'Add', neuerCode:'New code', qr:'QR code for this class',
+  stufenHilfe:'Choose which experiments the selected class can see: “Active” = everything available, “Revision” = experiment and lab report only, “Removed” = hidden.',
+  aktiv:'Active', wiederholen:'Revision', entfernt:'Removed', zumWdh:'For revision', oeffnenLehrer:'Open (teacher view)', oeffnenS:'Open experiment',
+  hochladen:'Upload simulation', keineSim:'No simulation uploaded yet.', simStand:'Simulation from', klasseNoetig:'Add a class first.',
+  schule:'School', schulname:'School name', logo:'Logo', logoWaehlen:'Choose logo …', logoEntf:'Remove logo', logoHilfe:'Shown at the top left of the lab. PNG or SVG with a transparent background works best.',
+  unterricht:'Teaching', sprache:'Language', lehrplan:'Curriculum', strom:'Current direction in the simulations', elektronen:'Electron flow (left-hand rule)', technisch:'Conventional current',
+  einstHilfe:'English versions and conventional current are being added to the simulations step by step.', speichern:'Save', gespeichert:'Saved',
+  qrHilfe:'Students scan the code with their iPad and go straight to their class lab.', kopieren:'Copy link', schliessen:'Close', kopiert:'Link copied',
+  codeNeuT:'Create a new access code?', codeNeuX:'The old code will stop working. Students will need the new QR code.', ja:'New code', nein:'Cancel',
+  falsch:'Class or code is not correct.', keineVerb:'No connection. Please try again later.', loginFalsch:'Email or password is not correct.', keinLehrer:'This account is not registered as a teacher.',
+  leer:'No experiment is shared with your class at the moment.', klasseX:'Grade', simulationen:'simulations', simulation:'simulation', jahrgang:'Grade', rechte:'All rights reserved',
+  codeGeaendert:'The access code has changed. Please enter the new code.', hochgeladen:'Simulation uploaded', fehler:'That did not work.', zuGross:'The image is too large.'}
+};
+let LANG = 'de';
+const t = k => (STR[LANG] && STR[LANG][k]) || STR.de[k] || k;
+const tr = o => (o && (o[LANG] || o.de)) || '';
+function applyLang(){ document.documentElement.lang = LANG; document.querySelectorAll('[data-t]').forEach(e => e.textContent = t(e.dataset.t)); }
+
+// ---------- Icons ----------
+const ICON = {
+ swing:'<line x1="8" y1="6" x2="40" y2="6" stroke="#8a979c" stroke-width="3"/><path d="M14 30 H52 A8 8 0 0 1 52 46 H14" fill="none" stroke="#d13b33" stroke-width="7"/><path d="M14 46 H52" stroke="#4fae62" stroke-width="7"/><line x1="30" y1="6" x2="26" y2="38" stroke="#c98a4a" stroke-width="2.5"/><circle cx="26" cy="39" r="4" fill="#e3955c" stroke="#6e3c1e" stroke-width="1.5"/>',
+ coil:'<rect x="6" y="26" width="16" height="12" fill="#d13b33"/><rect x="22" y="26" width="16" height="12" fill="#2e7fc1"/><g fill="none" stroke="#c98a4a" stroke-width="3"><ellipse cx="46" cy="32" rx="4" ry="14"/><ellipse cx="53" cy="32" rx="4" ry="14"/></g>',
+ lab:'<path d="M24 8h16M28 8v16L14 50a4 4 0 0 0 4 6h28a4 4 0 0 0 4-6L36 24V8" fill="none" stroke="#1e4d40" stroke-width="4" stroke-linejoin="round"/><path d="M19 42h26" stroke="#4fae62" stroke-width="4"/>'
+};
+const TC = ['#b8662f','#2f6fc1','#7a4fbf','#1f8a70','#c0396b','#c27c14'];
+const tcol = s => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return TC[h % TC.length]; };
+const svg = (k, cls) => `<svg class="${cls||''}" viewBox="0 0 64 64" aria-hidden="true">${ICON[k] || ICON.lab}</svg>`;
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- Online-Speicher ----------
+const TKEY = 'vl-lehrer-sitzung', SKEY = 'vl-labor-schueler';
+const ls = {get(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }, del(k){ try { localStorage.removeItem(k); } catch(e){} }};
+let TOKEN = ls.get(TKEY);
+async function refresh(){
+  if (!TOKEN || !TOKEN.refresh_token) return false;
+  try { const r = await fetch(C.url + '/auth/v1/token?grant_type=refresh_token', {method:'POST', headers:{apikey:C.key, 'Content-Type':'application/json'}, body: JSON.stringify({refresh_token: TOKEN.refresh_token})});
+    if (!r.ok) return false; const j = await r.json(); TOKEN = {access_token:j.access_token, refresh_token:j.refresh_token, email:j.user && j.user.email}; ls.set(TKEY, TOKEN); return true; } catch(e){ return false; }
+}
+async function api(path, opt = {}){
+  const h = {apikey: C.key, 'Content-Type': 'application/json'}; if (opt.auth !== false && TOKEN && TOKEN.access_token) h.Authorization = 'Bearer ' + TOKEN.access_token;
+  Object.assign(h, opt.headers || {});
+  const r = await fetch(C.url + path, {method: opt.method || 'GET', headers: h, body: opt.body !== undefined ? JSON.stringify(opt.body) : undefined, cache: 'no-store'});
+  if (r.status === 401 && TOKEN && !opt.retry && await refresh()) return api(path, {...opt, retry: true});
+  if (!r.ok){ const e = new Error(r.status + ' ' + (await r.text()).slice(0, 200)); e.status = r.status; throw e; }
+  const x = await r.text(); return x ? JSON.parse(x) : null;
+}
+const upsert = (table, row, onc, ignore) => api('/rest/v1/' + table + '?on_conflict=' + onc, {method:'POST', body: row, headers:{Prefer: 'resolution=' + (ignore ? 'ignore' : 'merge') + '-duplicates,return=minimal'}});
+
+// ---------- kleine Helfer ----------
+let tT = 0; function toast(m){ let e = document.querySelector('.toast'); if (!e){ e = document.createElement('div'); e.className = 'toast'; document.body.appendChild(e); } e.textContent = m; e.hidden = false; clearTimeout(tT); tT = setTimeout(() => e.remove(), 2600); }
+function ask(title, text, yes, no){ return new Promise(res => { $('aTitle').textContent = title; $('aText').textContent = text; $('aYes').textContent = yes; $('aNo').textContent = no; $('dAsk').classList.remove('hide');
+  const done = v => { $('dAsk').classList.add('hide'); $('aYes').onclick = $('aNo').onclick = null; res(v); }; $('aYes').onclick = () => done(true); $('aNo').onclick = () => done(false); }); }
+const show = v => { ['vStart','vS','vT'].forEach(id => $(id).classList.toggle('hide', id !== v)); $('vStartW').classList.toggle('hide', v !== 'vStart'); $('band').classList.toggle('tall', v === 'vStart'); };
+function header(schule, sub){
+  const s = schule || {};
+  $('hTitle').textContent = s.name ? s.name : 'Digitales Versuchslabor';
+  $('hSub').textContent = sub || (s.name ? 'Digitales Versuchslabor' : '');
+  $('logo').innerHTML = s.logo ? `<img alt="" src="${esc(s.logo)}">` : svg('lab');
+}
+function groupBy(list){
+  const years = [...new Set(list.map(e => e.jahrgang || ''))].sort((a, b) => (parseInt(a) || 99) - (parseInt(b) || 99));
+  return years.map(y => ({y, topics: [...new Set(list.filter(e => (e.jahrgang || '') === y).map(e => tr(e.themenfeld)))].map(tp => ({tp, items: list.filter(e => (e.jahrgang || '') === y && tr(e.themenfeld) === tp)}))}));
+}
+const expUrl = (id, kl, teacher) => 'e/' + encodeURIComponent(id) + '/' + (kl ? '?klasse=' + encodeURIComponent(kl) : '') + (teacher ? '#lehrer' : '');
+
+// ================= Schülerlabor =================
+let SESS = ls.get(SKEY), sTimer = 0, LAST = '';
+async function studentLoad(silent){
+  let d; try { d = await api('/rest/v1/rpc/schueler_labor', {method:'POST', auth:false, body:{p_klasse: SESS.klasse, p_code: SESS.code}}); }
+  catch(e){ if (!silent){ if (LAST) return; $('sList').innerHTML = `<p class="empty">${esc(t('keineVerb'))}</p>`; } return; }
+  if (!d){ ls.del(SKEY); ls.del('vl-zugang-' + SESS.klasse); SESS = null; clearInterval(sTimer); startView(t('codeGeaendert')); return; }
+  LANG = (d.schule && d.schule.sprache) || 'de'; applyLang();
+  const key = JSON.stringify(d); if (key === LAST) return; LAST = key;
+  header(d.schule, ''); $('out').textContent = t('klasseWechseln'); $('out').classList.remove('hide');
+  const list = d.experimente || [];
+  $('gTitle').textContent = t('labKlasse') + ' ' + SESS.klasse; $('gSub').textContent = list.length === 1 ? t('freigegeben1') : list.length ? t('freigegebenN').replace('{n}', list.length) : '';
+  if (!list.length){ $('sList').innerHTML = `<p class="empty">${esc(t('leer'))}</p>`; return; }
+  $('sList').innerHTML = groupBy(list).map(g => `<section class="year"><div class="yh"><h2>${esc(t('jahrgang'))} ${esc(g.y)}</h2></div>` +
+    g.topics.map(tp => `<div class="topic" style="--tc:${tcol(tp.tp)}"><h3>${esc(tp.tp)}</h3><div class="grid">` + tp.items.map(e => `<article class="card"><div class="ict">${svg(e.icon, 'ic')}</div><div>
+      ${e.stufe === 'wiederholen' ? `<span class="badge b-wdh">${esc(t('zumWdh'))}</span>` : ''}<h4>${esc(tr(e.titel))}</h4><p>${esc(tr(e.beschreibung))}</p>
+      <a class="open" href="${expUrl(e.id, SESS.klasse)}">${esc(t('oeffnenS'))}</a></div></article>`).join('') + '</div></div>').join('') + '</section>').join('');
+}
+function studentView(){
+  show('vS'); try { localStorage.setItem('vl-zugang-' + SESS.klasse, SESS.code); } catch(e){}   // gleicher Schlüssel wie im Experiment (reiner Text)
+  studentLoad(); clearInterval(sTimer); sTimer = setInterval(() => studentLoad(true), 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && SESS) studentLoad(true); });
+}
+
+// ================= Lehrerbereich =================
+let ME = null, SCHULE = null, EXP = [], KLASSEN = [], FREI = {}, CUR = '';
+async function teacherView(){
+  try {
+    const me = await api('/rest/v1/lehrkraefte?select=email,admin,schule_id');
+    if (!me || !me.length){ logout(true); startView(); $('tErr').textContent = t('keinLehrer'); return; }
+    ME = me[0];
+    SCHULE = ((await api('/rest/v1/schulen?select=id,name,logo,sprache,lehrplan,stromrichtung')) || [])[0] || {};
+  } catch(e){
+    if (e.status === 401){ logout(true); startView(); return; }
+    show('vT'); $('tList').innerHTML = `<p class="empty">${esc(t('keineVerb'))}</p>`; return;
+  }
+  LANG = SCHULE.sprache || 'de'; applyLang(); header(SCHULE, TOKEN.email || ''); $('out').textContent = t('abmelden'); $('out').classList.remove('hide');
+  show('vT'); fillSettings(); await loadT();
+}
+async function loadT(){
+  const [exp, kl, fr] = await Promise.all([
+    api('/rest/v1/experimente?select=id,titel,beschreibung,jahrgang,themenfeld,icon,sortierung,updated_at,hat_simulation&order=jahrgang,sortierung,id'),
+    api('/rest/v1/klassen_codes?select=klasse,code&order=klasse'),
+    api('/rest/v1/freigaben?select=klasse,experiment,stufe')]);
+  EXP = exp || []; KLASSEN = kl || []; FREI = {}; (fr || []).forEach(f => FREI[f.klasse + '|' + f.experiment] = f.stufe);
+  const sel = $('kSel'), keep = CUR; sel.innerHTML = KLASSEN.length ? KLASSEN.map(k => `<option>${esc(k.klasse)}</option>`).join('') : '<option value="">–</option>';
+  CUR = KLASSEN.some(k => k.klasse === keep) ? keep : (KLASSEN[0] ? KLASSEN[0].klasse : ''); sel.value = CUR;
+  renderT();
+}
+function renderT(){
+  const k = KLASSEN.find(x => x.klasse === CUR); $('kCode').textContent = k ? k.code : '–'; $('kCodeNew').disabled = $('kQr').disabled = !k;
+  if (!EXP.length){ $('tList').innerHTML = `<p class="empty">–</p>`; return; }
+  $('tList').innerHTML = groupBy(EXP).map(g => `<section class="year"><div class="yh"><h2>${esc(t('jahrgang'))} ${esc(g.y)}</h2></div>` +
+    g.topics.map(tp => `<div class="topic" style="--tc:${tcol(tp.tp)}"><h3>${esc(tp.tp)}</h3><div class="grid">` + tp.items.map(e => {
+      const st = FREI[CUR + '|' + e.id] || 'entfernt', has = !!e.hat_simulation;
+      return `<article class="card${st === 'entfernt' ? ' off' : ''}"><div class="ict">${svg(e.icon, 'ic')}</div><div><h4>${esc(tr(e.titel))}</h4><p>${esc(tr(e.beschreibung))}</p>
+        <div class="acts" style="margin-bottom:8px"><div class="seg" role="group" aria-label="Freigabe">` +
+        [['aktiv','s-akt'],['wiederholen','s-wdh'],['entfernt','s-off']].map(([s, c]) => `<button type="button" class="${c}" data-id="${esc(e.id)}" data-st="${s}" aria-pressed="${st === s}" ${CUR ? '' : 'disabled'}>${esc(t(s))}</button>`).join('') +
+        `</div></div><div class="acts"><a class="open" href="${expUrl(e.id, CUR, true)}">${esc(t('oeffnenLehrer'))}</a>` +
+        (ME && ME.admin ? `<label class="btn">${esc(t('hochladen'))}<input type="file" accept=".html,text/html" data-up="${esc(e.id)}" hidden></label>` : '') + `</div>` +
+        (has ? '' : `<p class="nosim">${esc(t('keineSim'))}</p>`) + `</div></article>`; }).join('') + '</div></div>').join('') + '</section>').join('');
+}
+$('tList').addEventListener('click', async ev => {
+  const b = ev.target.closest('button[data-st]'); if (!b) return;
+  if (!CUR){ toast(t('klasseNoetig')); return; }
+  const id = b.dataset.id, st = b.dataset.st, old = FREI[CUR + '|' + id];
+  FREI[CUR + '|' + id] = st; renderT();
+  try {
+    await upsert('freigaben', {schule_id: ME.schule_id, klasse: CUR, experiment: id, stufe: st}, 'schule_id,klasse,experiment');
+    await upsert('sim_class', {sim: id, klasse: CUR, unlock: {quiz:false, ab:false}}, 'sim,klasse', true).catch(() => {});   // Freischaltungen im Experiment vorbereiten
+    toast(CUR + ': ' + t(st));
+  } catch(e){ FREI[CUR + '|' + id] = old; renderT(); toast(t('fehler')); }
+});
+$('tList').addEventListener('change', async ev => {
+  const inp = ev.target.closest('input[data-up]'); if (!inp || !inp.files[0]) return;
+  const id = inp.dataset.up, html = await inp.files[0].text(); inp.value = '';
+  if (!/<html[\s>]/i.test(html)){ toast(t('fehler')); return; }
+  try { await api('/rest/v1/experimente?id=eq.' + encodeURIComponent(id), {method:'PATCH', body:{html}, headers:{Prefer:'return=minimal'}}); toast(t('hochgeladen')); loadT(); }
+  catch(e){ toast(t('fehler')); }
+});
+$('kSel').addEventListener('change', () => { CUR = $('kSel').value; renderT(); });
+const genCode = () => { const A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', b = new Uint32Array(6); crypto.getRandomValues(b); return [...b].map(x => A[x % A.length]).join(''); };
+$('kAdd').addEventListener('click', async () => {
+  const k = $('kNew').value.trim().slice(0, 30); if (!k){ $('kNew').focus(); return; }
+  if (KLASSEN.some(x => x.klasse === k)){ CUR = k; $('kSel').value = k; renderT(); $('kNew').value = ''; return; }
+  try { await upsert('klassen_codes', {klasse: k, code: genCode(), schule_id: ME.schule_id}, 'klasse'); CUR = k; $('kNew').value = ''; await loadT(); }
+  catch(e){ toast(t('fehler')); }
+});
+$('kNew').addEventListener('keydown', e => { if (e.key === 'Enter') $('kAdd').click(); });
+$('kCodeNew').addEventListener('click', async () => {
+  if (!CUR || !await ask(t('codeNeuT'), t('codeNeuX'), t('ja'), t('nein'))) return;
+  try { await upsert('klassen_codes', {klasse: CUR, code: genCode(), schule_id: ME.schule_id}, 'klasse'); await loadT(); } catch(e){ toast(t('fehler')); }
+});
+$('kQr').addEventListener('click', () => {
+  const k = KLASSEN.find(x => x.klasse === CUR); if (!k) return;
+  const url = location.origin + location.pathname + '?klasse=' + encodeURIComponent(k.klasse) + '&code=' + encodeURIComponent(k.code);
+  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  $('qTitle').textContent = t('klasse') + ' ' + k.klasse; $('qUrl').textContent = url; $('qImg').innerHTML = qr.createSvgTag({cellSize: 6, margin: 2, scalable: true});
+  $('dQr').classList.remove('hide');
+});
+$('qCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('qUrl').textContent); toast(t('kopiert')); } catch(e){} });
+$('qClose').addEventListener('click', () => $('dQr').classList.add('hide'));
+function tab(which){ $('tabE').setAttribute('aria-selected', which === 'E'); $('tabS').setAttribute('aria-selected', which === 'S'); $('pE').classList.toggle('hide', which !== 'E'); $('pS').classList.toggle('hide', which !== 'S'); }
+$('tabE').addEventListener('click', () => tab('E')); $('tabS').addEventListener('click', () => tab('S'));
+
+// Schule & Einstellungen
+let LOGO = null;
+function fillSettings(){
+  $('scName').value = SCHULE.name || ''; $('scLang').value = SCHULE.sprache || 'de'; $('scPlan').value = SCHULE.lehrplan || 'de'; $('scDir').value = SCHULE.stromrichtung || 'elektronen';
+  LOGO = SCHULE.logo || null; $('scLogo').innerHTML = LOGO ? `<img alt="" src="${esc(LOGO)}">` : '';
+}
+$('scFile').addEventListener('change', async () => {
+  const f = $('scFile').files[0]; $('scFile').value = ''; if (!f) return;
+  if (f.type === 'image/svg+xml'){ const s = await f.text(); if (s.length > 150000){ toast(t('zuGross')); return; } LOGO = 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(s))); }
+  else {
+    const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(f); }).catch(() => null);
+    if (!img){ toast(t('fehler')); return; }
+    const m = 256, sc = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement('canvas');
+    c.width = Math.round(img.width * sc); c.height = Math.round(img.height * sc); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); LOGO = c.toDataURL('image/png');
+  }
+  $('scLogo').innerHTML = `<img alt="" src="${LOGO}">`;
+});
+$('scLogoDel').addEventListener('click', () => { LOGO = null; $('scLogo').innerHTML = ''; });
+$('scSave').addEventListener('click', async () => {
+  const row = {name: $('scName').value.trim() || 'Meine Schule', logo: LOGO, sprache: $('scLang').value, lehrplan: $('scPlan').value, stromrichtung: $('scDir').value};
+  try { await api('/rest/v1/schulen?id=eq.' + SCHULE.id, {method:'PATCH', body: row, headers:{Prefer:'return=minimal'}}); Object.assign(SCHULE, row);
+    LANG = SCHULE.sprache; applyLang(); $('out').textContent = t('abmelden'); header(SCHULE, TOKEN.email || ''); renderT(); toast(t('gespeichert')); }
+  catch(e){ toast(t('fehler')); }
+});
+
+// ================= Anmeldung =================
+function startView(msg){ show('vStart'); header(null, ''); $('out').classList.add('hide'); applyLang(); $('sErr').textContent = msg || ''; }
+async function checkStudent(k, c){ return await api('/rest/v1/rpc/schueler_labor', {method:'POST', auth:false, body:{p_klasse: k, p_code: c}}); }
+$('fS').addEventListener('submit', async ev => {
+  ev.preventDefault(); const k = $('sKl').value.trim(), c = $('sCode').value.trim().toUpperCase(); $('sErr').textContent = '…';
+  let d; try { d = await checkStudent(k, c); } catch(e){ $('sErr').textContent = t('keineVerb'); return; }
+  if (!d){ $('sErr').textContent = t('falsch'); return; }
+  SESS = {klasse: k, code: c}; ls.set(SKEY, SESS); $('sErr').textContent = ''; LAST = ''; studentView();
+});
+$('fT').addEventListener('submit', async ev => {
+  ev.preventDefault(); $('tErr').textContent = '…';
+  try { const r = await fetch(C.url + '/auth/v1/token?grant_type=password', {method:'POST', headers:{apikey:C.key, 'Content-Type':'application/json'}, body: JSON.stringify({email: $('tMail').value.trim(), password: $('tPw').value})});
+    if (!r.ok){ $('tErr').textContent = t('loginFalsch'); return; }
+    const j = await r.json(); TOKEN = {access_token:j.access_token, refresh_token:j.refresh_token, email:j.user && j.user.email}; ls.set(TKEY, TOKEN);
+  } catch(e){ $('tErr').textContent = t('keineVerb'); return; }
+  $('tPw').value = ''; $('tErr').textContent = ''; teacherView();
+});
+function logout(silent){
+  if (TOKEN){ fetch(C.url + '/auth/v1/logout', {method:'POST', headers:{apikey:C.key, Authorization:'Bearer ' + TOKEN.access_token}}).catch(() => {}); }
+  TOKEN = null; ls.del(TKEY); ME = null; if (!silent) toast(t('abmelden'));
+}
+$('out').addEventListener('click', () => {
+  if (TOKEN){ logout(); startView(); return; }
+  if (SESS){ ls.del(SKEY); clearInterval(sTimer); const k = SESS.klasse; SESS = null; LAST = ''; startView(); $('sKl').value = k; }
+});
+
+// ================= Start =================
+(async function(){
+  const q = new URLSearchParams(location.search), qk = (q.get('klasse') || '').trim().slice(0, 30), qc = (q.get('code') || '').trim().toUpperCase().slice(0, 20);
+  if (qc) history.replaceState(null, '', location.pathname);   // Code nicht in der Adresszeile stehen lassen
+  if (qk && qc){
+    let d = null; try { d = await checkStudent(qk, qc); } catch(e){}
+    if (d){ SESS = {klasse: qk, code: qc}; ls.set(SKEY, SESS); studentView(); return; }
+    startView(t('falsch')); $('sKl').value = qk; return;
+  }
+  if (TOKEN && TOKEN.access_token){ teacherView(); return; }
+  if (SESS){ studentView(); return; }
+  startView(); if (qk) $('sKl').value = qk;
+})();
+})();
+</script>
+</body></html>
