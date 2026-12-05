@@ -110,6 +110,12 @@ section.year{margin-top:30px}
 .qr{width:min(70vw,270px);margin:12px auto;display:block;padding:10px;border:1.5px solid var(--line);border-radius:14px}.qr svg{width:100%;height:auto;display:block}
 .url{word-break:break-all;font-size:13px;background:#f3f6f4;border-radius:10px;padding:8px 10px;margin:8px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}
+.kom{max-width:760px!important;max-height:calc(100vh - 32px);display:flex;flex-direction:column;padding:0!important;overflow:hidden}
+.kom header{padding:20px 22px 12px;border-bottom:1.5px solid var(--line)}.kom header small{color:var(--copper);font-weight:700}.kom header h3{margin:2px 0 0}
+.kbody{overflow:auto;padding:6px 22px 18px;font-size:16px;line-height:1.55}.kbody h2{font:800 20px/1.25 var(--fd);margin:22px 0 8px}.kbody ul{padding-left:22px;margin:6px 0}.kbody li{margin:4px 0}.kbody p{margin:8px 0}
+.kbody table{width:100%;border-collapse:collapse;margin:8px 0;font-size:15px}.kbody th,.kbody td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}.kbody th{background:#f3f6f4}
+.kom .row{padding:12px 22px;margin:0;border-top:1.5px solid var(--line)}
+@media print{body.pk>*:not(#dKom){display:none!important}body.pk{background:#fff}body.pk #dKom{position:static;background:none;padding:0;display:block}body.pk .kom{max-height:none;box-shadow:none;max-width:none!important}body.pk .kbody{overflow:visible}body.pk .kom .row{display:none}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 footer{color:var(--mut);font-size:14px;padding:0 max(4vw,18px) 34px}
 @media (max-width:560px){.card{grid-template-columns:1fr;gap:10px}.card .ict{width:52px;height:52px}.card svg.ic{width:40px;height:40px}.seg{display:grid;grid-template-columns:1fr 1fr 1fr;width:100%}.seg button{justify-content:center;padding:0 4px;font-size:14px}.seg button::before{display:none}.card .acts .open,.card .acts .btn{flex:1 1 100%}}
@@ -192,6 +198,8 @@ footer{color:var(--mut);font-size:14px;padding:0 max(4vw,18px) 34px}
 
 <div class="dlg hide" id="dQr"><div><h3 id="qTitle"></h3><p class="small" data-t="qrHilfe"></p><div class="qr" id="qImg"></div><div class="url" id="qUrl"></div>
   <div class="row"><button class="btn" id="qCopy" type="button" data-t="kopieren"></button><button class="btn pri" id="qClose" type="button" data-t="schliessen"></button></div></div></div>
+<div class="dlg hide" id="dKom"><div class="kom" role="dialog" aria-labelledby="kTitle"><header><small data-t="kommentar"></small><h3 id="kTitle"></h3></header><div class="kbody" id="kBody"></div>
+  <div class="row"><button class="btn" id="kPrint" type="button" data-t="alsPdf"></button><button class="btn pri" id="kClose" type="button" data-t="schliessen"></button></div></div></div>
 <div class="dlg hide" id="dAsk"><div><h3 id="aTitle"></h3><p id="aText"></p><div class="row"><button class="btn" id="aNo" type="button"></button><button class="btn pri" id="aYes" type="button"></button></div></div></div>
 
 <script src="config.js"></script>
@@ -208,8 +216,8 @@ const STR = {
   pdfHint:'Tipp: Sichere dein Protokoll und dein Arbeitsblatt als PDF. Experimente werden nach der Unterrichtsreihe wieder aus dem Labor entfernt.',
   tabExp:'Experimente', tabSchule:'Schule & Einstellungen', neueKlasse:'Neue Klasse', anlegen:'Anlegen', neuerCode:'Neuer Code', qr:'QR-Code für die Klasse',
   stufenHilfe:'Lege für die gewählte Klasse fest, welche Experimente sie sieht: „Aktiv“ = alles nutzbar, „Wiederholen“ = Versuch und Protokoll, Selbsttest und Vertiefung gesperrt, „Entfernt“ = nicht sichtbar.',
-  aktiv:'Aktiv', wiederholen:'Wiederholen', entfernt:'Entfernt', zumWdh:'Zum Wiederholen', oeffnenLehrer:'Öffnen (Lehreransicht)', oeffnenS:'Experiment öffnen',
-  hochladen:'Simulation hochladen', keineSim:'Noch keine Simulation hochgeladen.', simStand:'Simulation vom', klasseNoetig:'Lege zuerst eine Klasse an.',
+  aktiv:'Aktiv', wiederholen:'Wiederholen', entfernt:'Entfernt', zumWdh:'Zum Wiederholen', oeffnenLehrer:'Öffnen (Lehreransicht)', kommentar:'Didaktischer Kommentar', alsPdf:'Als PDF speichern', oeffnenS:'Experiment öffnen',
+  hochladen:'Neue Fassung hochladen (nur Admin)', keineSim:'Noch keine Simulation hochgeladen.', simStand:'Simulation vom', klasseNoetig:'Lege zuerst eine Klasse an.',
   schule:'Schule', schulname:'Name der Schule', logo:'Logo', logoWaehlen:'Logo wählen …', logoEntf:'Logo entfernen', logoHilfe:'Erscheint im Labor oben links. Am besten PNG oder SVG mit transparentem Hintergrund.',
   unterricht:'Unterricht', sprache:'Sprache', lehrplan:'Lehrplan', strom:'Stromrichtung in den Simulationen', elektronen:'Elektronenflussrichtung (Drei-Finger-Regel der linken Hand)', technisch:'Technische Stromrichtung',
   einstHilfe:'Die englischen Fassungen und die technische Stromrichtung werden nach und nach in den Simulationen ergänzt.', speichern:'Speichern', gespeichert:'Gespeichert',
@@ -223,8 +231,8 @@ const STR = {
   pdfHint:'Tip: save your lab report and worksheet as a PDF. Experiments are removed from the lab when the unit is finished.',
   tabExp:'Experiments', tabSchule:'School & settings', neueKlasse:'New class', anlegen:'Add', neuerCode:'New code', qr:'QR code for this class',
   stufenHilfe:'Choose which experiments the selected class can see: “Active” = everything available, “Revision” = experiment and lab report only, “Removed” = hidden.',
-  aktiv:'Active', wiederholen:'Revision', entfernt:'Removed', zumWdh:'For revision', oeffnenLehrer:'Open (teacher view)', oeffnenS:'Open experiment',
-  hochladen:'Upload simulation', keineSim:'No simulation uploaded yet.', simStand:'Simulation from', klasseNoetig:'Add a class first.',
+  aktiv:'Active', wiederholen:'Revision', entfernt:'Removed', zumWdh:'For revision', oeffnenLehrer:'Open (teacher view)', kommentar:'Teaching notes', alsPdf:'Save as PDF', oeffnenS:'Open experiment',
+  hochladen:'Upload new version (admin only)', keineSim:'No simulation uploaded yet.', simStand:'Simulation from', klasseNoetig:'Add a class first.',
   schule:'School', schulname:'School name', logo:'Logo', logoWaehlen:'Choose logo …', logoEntf:'Remove logo', logoHilfe:'Shown at the top left of the lab. PNG or SVG with a transparent background works best.',
   unterricht:'Teaching', sprache:'Language', lehrplan:'Curriculum', strom:'Current direction in the simulations', elektronen:'Electron flow (left-hand rule)', technisch:'Conventional current',
   einstHilfe:'English versions and conventional current are being added to the simulations step by step.', speichern:'Save', gespeichert:'Saved',
@@ -326,7 +334,7 @@ async function teacherView(){
 }
 async function loadT(){
   const [exp, kl, fr] = await Promise.all([
-    api('/rest/v1/experimente?select=id,titel,beschreibung,jahrgang,themenfeld,icon,sortierung,updated_at,hat_simulation&order=jahrgang,sortierung,id'),
+    api('/rest/v1/experimente?select=id,titel,beschreibung,jahrgang,themenfeld,icon,sortierung,updated_at,hat_simulation,hat_kommentar&order=jahrgang,sortierung,id'),
     api('/rest/v1/klassen_codes?select=klasse,code&order=klasse'),
     api('/rest/v1/freigaben?select=klasse,experiment,stufe')]);
   EXP = exp || []; KLASSEN = kl || []; FREI = {}; (fr || []).forEach(f => FREI[f.klasse + '|' + f.experiment] = f.stufe);
@@ -344,10 +352,14 @@ function renderT(){
         <div class="acts" style="margin-bottom:8px"><div class="seg" role="group" aria-label="Freigabe">` +
         [['aktiv','s-akt'],['wiederholen','s-wdh'],['entfernt','s-off']].map(([s, c]) => `<button type="button" class="${c}" data-id="${esc(e.id)}" data-st="${s}" aria-pressed="${st === s}" ${CUR ? '' : 'disabled'}>${esc(t(s))}</button>`).join('') +
         `</div></div><div class="acts"><a class="open" href="${expUrl(e.id, CUR, true)}">${esc(t('oeffnenLehrer'))}</a>` +
+        (e.hat_kommentar ? `<button class="btn" type="button" data-kom="${esc(e.id)}">${esc(t('kommentar'))}</button>` : '') +
         (ME && ME.admin ? `<label class="btn">${esc(t('hochladen'))}<input type="file" accept=".html,text/html" data-up="${esc(e.id)}" hidden></label>` : '') + `</div>` +
         (has ? '' : `<p class="nosim">${esc(t('keineSim'))}</p>`) + `</div></article>`; }).join('') + '</div></div>').join('') + '</section>').join('');
 }
 $('tList').addEventListener('click', async ev => {
+  const kb = ev.target.closest('button[data-kom]');
+  if (kb){ try { const r = await api('/rest/v1/experimente?select=titel,kommentar&id=eq.' + encodeURIComponent(kb.dataset.kom)); const e = r && r[0]; if (!e) return;
+      $('kTitle').textContent = tr(e.titel); $('kBody').innerHTML = tr(e.kommentar); $('kBody').scrollTop = 0; $('dKom').classList.remove('hide'); } catch(err){ toast(t('fehler')); } return; }
   const b = ev.target.closest('button[data-st]'); if (!b) return;
   if (!CUR){ toast(t('klasseNoetig')); return; }
   const id = b.dataset.id, st = b.dataset.st, old = FREI[CUR + '|' + id];
@@ -387,6 +399,8 @@ $('kQr').addEventListener('click', () => {
 });
 $('qCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('qUrl').textContent); toast(t('kopiert')); } catch(e){} });
 $('qClose').addEventListener('click', () => $('dQr').classList.add('hide'));
+$('kClose').addEventListener('click', () => $('dKom').classList.add('hide'));
+$('kPrint').addEventListener('click', () => { const o = document.title; document.title = t('kommentar') + ' – ' + $('kTitle').textContent; document.body.classList.add('pk'); window.print(); document.body.classList.remove('pk'); document.title = o; });
 function tab(which){ $('tabE').setAttribute('aria-selected', which === 'E'); $('tabS').setAttribute('aria-selected', which === 'S'); $('pE').classList.toggle('hide', which !== 'E'); $('pS').classList.toggle('hide', which !== 'S'); }
 $('tabE').addEventListener('click', () => tab('E')); $('tabS').addEventListener('click', () => tab('S'));
 
