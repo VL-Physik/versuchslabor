@@ -352,7 +352,6 @@ function renderT(){
         <div class="acts" style="margin-bottom:8px"><div class="seg" role="group" aria-label="Freigabe">` +
         [['aktiv','s-akt'],['wiederholen','s-wdh'],['entfernt','s-off']].map(([s, c]) => `<button type="button" class="${c}" data-id="${esc(e.id)}" data-st="${s}" aria-pressed="${st === s}" ${CUR ? '' : 'disabled'}>${esc(t(s))}</button>`).join('') +
         `</div></div><div class="acts"><a class="open" href="${expUrl(e.id, CUR, true)}">${esc(t('oeffnenLehrer'))}</a>` +
-        (e.hat_kommentar ? `<button class="btn" type="button" data-kom="${esc(e.id)}">${esc(t('kommentar'))}</button>` : '') +
         (ME && ME.admin ? `<label class="btn">${esc(t('hochladen'))}<input type="file" accept=".html,text/html" data-up="${esc(e.id)}" hidden></label>` : '') + `</div>` +
         (has ? '' : `<p class="nosim">${esc(t('keineSim'))}</p>`) + `</div></article>`; }).join('') + '</div></div>').join('') + '</section>').join('');
 }
