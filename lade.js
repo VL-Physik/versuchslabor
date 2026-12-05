@@ -53,9 +53,19 @@
     var s = d.schule || {};
     window.VL_CTX = { id: ID, klasse: KL, stufe: d.stufe, lehrkraft: asTeacher, lab: new URL(LAB, location.href).href,
       sprache: s.sprache || 'de', lehrplan: s.lehrplan || 'de', stromrichtung: s.stromrichtung || 'elektronen', schule: s.name || '', logo: s.logo || '' };
-    document.open(); document.write(d.html); document.close();
+    document.open(); document.write(lokaleSchriften(d.html)); document.close();
     if (asTeacher && d.kommentar) kommentar(d);
     if (asTeacher) loesungsVorschau();
+  }
+  // Schriften aus dem Labor laden statt von Google (keine IP-Adressen an Dritte)
+  function lokaleSchriften(html) {
+    var F = new URL(LAB + 'fonts/', location.href).href;
+    var ff = function (fam, w, file, fmt) { return "@font-face{font-family:'" + fam + "';font-style:normal;font-weight:" + w + ";font-display:swap;src:url(" + F + file + ") format('" + (fmt || 'woff2') + "')}"; };
+    var css = '<style>' + ff('Atkinson Hyperlegible', 400, 'atkinson-hyperlegible-latin-400-normal.woff2') + ff('Atkinson Hyperlegible', 700, 'atkinson-hyperlegible-latin-700-normal.woff2') +
+      ff('JetBrains Mono', 500, 'jetbrains-mono-latin-500-normal.woff2') + ff('JetBrains Mono', 700, 'jetbrains-mono-latin-700-normal.woff2') +
+      ff('Bricolage Grotesque', '200 800', 'bricolage-grotesque-latin-opsz-normal.woff2', 'woff2-variations') + '</style>';
+    var out = html.replace(/<link[^>]*fonts\.(googleapis|gstatic)\.com[^>]*>/gi, '');
+    return out.replace(/<head([^>]*)>/i, function (m) { return m + css; });
   }
   // Didaktischer Kommentar: nur in der Lehreransicht, als Knopf in der Lehrerleiste (sonst unten rechts)
   function kommentar(d) {
@@ -90,7 +100,7 @@
   // Musterlösungen (Dateien „Lösung…pdf“) in der Lehreransicht erst als Vorschau zeigen, mit Knopf zum Herunterladen
   function loesungsVorschau() {
     var en = window.VL_CTX.sprache === 'en', L = en ? ['Download', 'Close', 'Loading preview …', 'Solution'] : ['Herunterladen', 'Schließen', 'Vorschau wird geladen …', 'Musterlösung'];
-    var origClick = HTMLAnchorElement.prototype.click, origShare = navigator.share ? navigator.share.bind(navigator) : null, PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+    var origClick = HTMLAnchorElement.prototype.click, origShare = navigator.share ? navigator.share.bind(navigator) : null, PDFJS = new URL(LAB + 'vendor/pdfjs/', location.href).href;   // selbst gehostet, keine Anfrage an fremde Server
     var isSol = function (n) { return /^(L(ö|oe)sung|Solution)/i.test(n || '') && /\.pdf$/i.test(n || ''); };
     var lib = null;
     function loadLib() {
